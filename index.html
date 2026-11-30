@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GamerMBR — Performance Shorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg:         #000000;
+  --surface:    #0d0d0d;
+  --surface2:   #161616;
+  --surface3:   #1e1e1e;
+  --red:        #FF0000;
+  --red-glow:   rgba(255,0,0,0.12);
+  --red-dim:    rgba(255,0,0,0.45);
+  --red-border: rgba(255,0,0,0.6);
+  --fg:         #ffffff;
+  --fg-muted:   #888888;
+  --fg-dim:     #444444;
+  --border:     #252525;
+  --green:      #22c55e;
+  --amber:      #f59e0b;
+  --radius:     8px;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+html { scroll-behavior: smooth }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ─── HEADER ─────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.header-bar {
+  width: 4px;
+  height: 44px;
+  background: var(--red);
+  border-radius: 2px;
+  box-shadow: 0 0 12px var(--red);
+  flex-shrink: 0;
+}
+.header-brand {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.header-brand span { color: var(--red); }
+.header-sub {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin-top: 2px;
+}
+.header-meta {
+  margin-left: auto;
+  text-align: right;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.header-meta strong { color: var(--fg); }
+
+/* ─── MAIN LAYOUT ────────────────────────── */
+.main {
+  padding: 28px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ─── KPI ROW ────────────────────────────── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--red);
+}
+.kpi-card:hover { border-color: var(--red-dim); }
+.kpi-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin-bottom: 10px;
+}
+.kpi-value {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--fg);
+  line-height: 1;
+}
+.kpi-value.red { color: var(--red); }
+.kpi-sub {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-top: 6px;
+}
+
+/* ─── SECTION TITLES ─────────────────────── */
+.section-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  background: var(--red);
+  border-radius: 2px;
+}
+
+/* ─── SHORTS GRID ────────────────────────── */
+.section-row {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 20px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+.shorts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.short-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+.short-card:hover {
+  border-color: var(--red-dim);
+  box-shadow: 0 0 20px var(--red-glow);
+}
+.short-thumb {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: var(--surface2);
+  overflow: hidden;
+}
+.short-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.short-thumb-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.short-card:hover .short-thumb-overlay { opacity: 1; }
+.play-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--red);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-icon svg { fill: white; width: 16px; height: 16px; margin-left: 2px; }
+.short-body { padding: 14px; }
+.short-titulo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fg);
+  margin-bottom: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.short-metrics {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.metric-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.metric-val.red { color: var(--red); }
+.metric-lbl {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.short-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.badge-hit   { background: var(--red); color: #fff; }
+.badge-bom   { border: 1px solid var(--green); color: var(--green); }
+.badge-medio { border: 1px solid var(--amber); color: var(--amber); }
+.badge-fraco { border: 1px solid var(--fg-dim); color: var(--fg-muted); }
+.badge-none  { border: 1px solid var(--border); color: var(--fg-dim); }
+.sinal {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sinal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-forte { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.dot-medio { background: var(--amber); }
+.dot-fraco { background: var(--red); }
+.dot-none  { background: var(--fg-dim); }
+.short-date {
+  font-size: 11px;
+  color: var(--fg-dim);
+  margin-top: 6px;
+}
+
+/* ─── CHART ──────────────────────────────── */
+.chart-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.chart-wrap {
+  position: relative;
+  width: 100%;
+}
+
+/* ─── INSIGHTS ────────────────────────────── */
+.insights-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.insights-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.insights-list li {
+  display: flex;
+  gap: 12px;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ins-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--red);
+  min-width: 20px;
+  margin-top: 1px;
+}
+.empty-state {
+  color: var(--fg-dim);
+  font-size: 13px;
+  font-style: italic;
+  padding: 8px 0;
+}
+
+/* ─── FOOTER ─────────────────────────────── */
+.footer {
+  text-align: center;
+  padding: 24px 32px;
+  border-top: 1px solid var(--border);
+  color: var(--fg-dim);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ─── RESPONSIVE ─────────────────────────── */
+@media (max-width: 1100px) {
+  .section-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 800px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .main { padding: 20px 16px; }
+  .header { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .header-brand { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-bar"></div>
+  <div>
+    <div class="header-brand">GAMER<span>MBR</span></div>
+    <div class="header-sub">Performance Dashboard — Shorts</div>
+  </div>
+  <div class="header-meta" id="meta-box"></div>
+</header>
+
+<main class="main">
+
+  <!-- KPI ROW -->
+  <div class="kpi-row" id="kpi-row"></div>
+
+  <!-- SHORTS + CHART -->
+  <div class="section-title">Shorts do Ciclo</div>
+  <div class="section-row">
+    <div class="shorts-grid" id="shorts-grid"></div>
+    <div class="chart-panel">
+      <div class="section-title" style="margin-bottom:14px">Retenção por Short (%)</div>
+      <div class="chart-wrap">
+        <canvas id="chart-ret" height="320"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="section-title">Insights para o Próximo Ciclo</div>
+  <div class="insights-panel">
+    <ul class="insights-list" id="insights-list"></ul>
+  </div>
+
+</main>
+
+<footer class="footer">
+  GAMERMBR &nbsp;·&nbsp; Atualizado automaticamente por aprende_48h.py / aprende_7d.py &nbsp;·&nbsp; Zero tokens
+</footer>
+
+<script>
+const D = {"shorts": [{"youtube_id": "6kBqCYSpPgk", "titulo": "ABSURDO: 3h de jogo e já tenho ISSO?! 🤯", "url": "https://youtu.be/6kBqCYSpPgk", "publish_at": "30/11/2026", "thumbnail": "https://img.youtube.com/vi/6kBqCYSpPgk/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}, {"youtube_id": "UTN3vKQxjsM", "titulo": "Por que ARES não é S+ (você estava errado)", "url": "https://youtu.be/UTN3vKQxjsM", "publish_at": "01/12/2026", "thumbnail": "https://img.youtube.com/vi/UTN3vKQxjsM/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}, {"youtube_id": "33wBiyoVAmA", "titulo": "DESCOBRI A VERDADE DESSE JOGO DRAGON BALL 🤯", "url": "https://youtu.be/33wBiyoVAmA", "publish_at": "02/12/2026", "thumbnail": "https://img.youtube.com/vi/33wBiyoVAmA/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}, {"youtube_id": "5iny_JijBes", "titulo": "O SEGREDINHO F2P que ninguém fala", "url": "https://youtu.be/5iny_JijBes", "publish_at": "03/12/2026", "thumbnail": "https://img.youtube.com/vi/5iny_JijBes/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}, {"youtube_id": "hq0YKlT5ugo", "titulo": "DESCOBRI A MECÂNICA SECRETA DESSE JOGO!", "url": "https://youtu.be/hq0YKlT5ugo", "publish_at": "04/12/2026", "thumbnail": "https://img.youtube.com/vi/hq0YKlT5ugo/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}, {"youtube_id": "0_Ks4pZ_4h4", "titulo": "ESSE RTS COBRA CARO DEMAIS PASSE", "url": "https://youtu.be/0_Ks4pZ_4h4", "publish_at": "07/12/2026", "thumbnail": "https://img.youtube.com/vi/0_Ks4pZ_4h4/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}, {"youtube_id": "Xy02PrWRx4Q", "titulo": "Por que NÃO vou jogar esse Game of Thrones", "url": "https://youtu.be/Xy02PrWRx4Q", "publish_at": "08/12/2026", "thumbnail": "https://img.youtube.com/vi/Xy02PrWRx4Q/mqdefault.jpg", "views": 0, "retencao_pct": 0.0, "avg_dur_seg": 0.0, "likes": 0, "comments": 0, "classificacao_7d": null, "sinal_48h": null, "motivo_escolha": "", "analise_disponivel": false}], "kpis": {"total_shorts": 7, "com_analise": 0, "total_views": 0, "avg_retencao": 0.0, "hit_rate": 0.0, "hits": 0}, "insights": [], "agora": "29/11/2026 22:38"};
+const {shorts, kpis, insights, agora} = D;
+
+// ─── META BOX ─────────────────────────────────────────────
+document.getElementById('meta-box').innerHTML = `
+  <strong>Atualizado:</strong> ${agora}<br>
+  <span>${kpis.com_analise} de ${kpis.total_shorts} short(s) com dados</span>
+`;
+
+// ─── KPI ROW ──────────────────────────────────────────────
+const kpiDefs = [
+  { label: 'Total Shorts', value: kpis.total_shorts, sub: `${kpis.com_analise} com análise`, red: false },
+  { label: 'Total Views', value: fmtViews(kpis.total_views), sub: 'desde o upload', red: false },
+  { label: 'Retenção Média', value: kpis.avg_retencao + '%', sub: 'meta: 50%', red: kpis.avg_retencao >= 50 },
+  { label: 'Hit Rate', value: kpis.hit_rate + '%', sub: `${kpis.hits} bom/hit de ${kpis.com_analise}`, red: kpis.hit_rate >= 50 },
+];
+document.getElementById('kpi-row').innerHTML = kpiDefs.map(k => `
+  <div class="kpi-card">
+    <div class="kpi-label">${k.label}</div>
+    <div class="kpi-value${k.red ? ' red' : ''}">${k.value}</div>
+    <div class="kpi-sub">${k.sub}</div>
+  </div>
+`).join('');
+
+// ─── SHORTS GRID ──────────────────────────────────────────
+function badgeFor(c) {
+  if (!c) return '<span class="badge badge-none">Aguardando</span>';
+  const map = { hit: 'hit', bom: 'bom', medio: 'medio', fraco: 'fraco' };
+  const lbl = { hit: '🔥 HIT', bom: '✓ BOM', medio: '~ MÉDIO', fraco: '✕ FRACO' };
+  return `<span class="badge badge-${map[c] || 'none'}">${lbl[c] || c.toUpperCase()}</span>`;
+}
+function sinalFor(s) {
+  if (!s) return '<span class="sinal"><span class="sinal-dot dot-none"></span>48h: —</span>';
+  const dot = s === 'forte' ? 'dot-forte' : s === 'medio' ? 'dot-medio' : 'dot-fraco';
+  const lbl = { forte: 'FORTE', medio: 'MÉDIO', fraco_views: 'FRACO VIEWS', fraco_retencao: 'FRACO RET.' }[s] || s.toUpperCase();
+  return `<span class="sinal"><span class="sinal-dot ${dot}"></span>48h: ${lbl}</span>`;
+}
+function fmtViews(n) {
+  if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1) + 'k';
+  return String(n);
+}
+
+document.getElementById('shorts-grid').innerHTML = shorts.map(s => `
+  <a href="${s.url}" target="_blank" style="text-decoration:none" title="Abrir no YouTube">
+  <div class="short-card">
+    <div class="short-thumb">
+      <img src="${s.thumbnail}" alt="${s.titulo}" loading="lazy"
+           onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22180%22><rect width=%22320%22 height=%22180%22 fill=%22%230d0d0d%22/><text x=%22160%22 y=%2295%22 font-family=%22Inter%22 font-size=%2213%22 fill=%22%23444%22 text-anchor=%22middle%22>Sem preview</text></svg>'">
+      <div class="short-thumb-overlay">
+        <div class="play-icon">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="short-body">
+      <div class="short-titulo">${s.titulo}</div>
+      <div class="short-metrics">
+        <div class="metric">
+          <span class="metric-val">${fmtViews(s.views)}</span>
+          <span class="metric-lbl">Views</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val${s.retencao_pct >= 50 ? ' red' : ''}">${s.retencao_pct.toFixed(1)}%</span>
+          <span class="metric-lbl">Retenção</span>
+        </div>
+        <div class="metric">
+          <span class="metric-val">${s.avg_dur_seg}s</span>
+          <span class="metric-lbl">Dur. Média</span>
+        </div>
+        ${s.likes ? `<div class="metric"><span class="metric-val">${s.likes}</span><span class="metric-lbl">Likes</span></div>` : ''}
+      </div>
+      <div class="short-footer">
+        ${badgeFor(s.classificacao_7d)}
+        ${sinalFor(s.sinal_48h)}
+      </div>
+      <div class="short-date">Publicado: ${s.publish_at}</div>
+    </div>
+  </div>
+  </a>
+`).join('');
+
+// ─── RETENTION CHART ──────────────────────────────────────
+const withData = shorts.filter(s => s.retencao_pct > 0 || s.views > 0);
+const labels = withData.map(s => s.titulo.length > 32 ? s.titulo.substring(0, 32) + '…' : s.titulo);
+const retValues = withData.map(s => s.retencao_pct);
+const barColors = retValues.map(r =>
+  r >= 50 ? '#FF0000' :
+  r >= 35 ? '#882200' : '#441100'
+);
+const barBorders = retValues.map(r =>
+  r >= 50 ? '#FF4444' :
+  r >= 35 ? '#CC3300' : '#882200'
+);
+
+const ctx = document.getElementById('chart-ret').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Retenção (%)',
+      data: retValues,
+      backgroundColor: barColors,
+      borderColor: barBorders,
+      borderWidth: 1,
+      borderRadius: 4,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 600 },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#161616',
+        borderColor: 'rgba(255,0,0,0.4)',
+        borderWidth: 1,
+        titleColor: '#fff',
+        bodyColor: '#aaa',
+        titleFont: { family: 'Space Grotesk', size: 12, weight: '600' },
+        bodyFont: { family: 'Inter', size: 12 },
+        padding: 10,
+        callbacks: {
+          label: ctx => ` Retenção: ${ctx.parsed.x.toFixed(1)}%`,
+        }
+      }
+    },
+    scales: {
+      x: {
+        min: 0, max: 100,
+        grid: { color: '#1e1e1e', lineWidth: 1 },
+        ticks: {
+          color: '#666',
+          font: { family: 'Inter', size: 11 },
+          callback: v => v + '%',
+        },
+        border: { color: '#252525' },
+      },
+      y: {
+        grid: { display: false },
+        ticks: {
+          color: '#ccc',
+          font: { family: 'Inter', size: 11 },
+          padding: 6,
+        },
+        border: { color: '#252525' },
+      }
+    }
+  }
+});
+
+// ─── INSIGHTS ─────────────────────────────────────────────
+const ul = document.getElementById('insights-list');
+if (insights && insights.length > 0) {
+  ul.innerHTML = insights.map((ins, i) =>
+    `<li><span class="ins-num">0${i+1}</span><span>${ins}</span></li>`
+  ).join('');
+} else {
+  ul.innerHTML = '<li><span class="empty-state">Nenhum insight disponível ainda — aguardando análise de 7 dias após o primeiro ciclo.</span></li>';
+}
+</script>
+</body>
+</html>
